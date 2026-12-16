@@ -62,9 +62,10 @@ class Bot:
         var = sum((m - mean) ** 2 for m in moves) / len(moves)
         vol = math.sqrt(var) + 0.002
         blend = 0.45 * ret(3) + 0.35 * ret(8) + 0.20 * ret(12)
-        # A sharp last-hour drop is a falling knife, not momentum.
-        if ret(1) < -0.025:
-            blend -= 0.05
+        # A sharp last-hour drop is a falling knife, not momentum; the
+        # penalty grows with the drop so a crash cannot rank as a leader.
+        if ret(1) < -0.02:
+            blend -= 0.04 + min(0.06, -ret(1))
         return blend / (vol * 8.0), blend
 
     def desired_weights(self):
